@@ -20,7 +20,7 @@ def f1_decomposition():
         ("Gemini Embedding 2\n(zero-shot)", 61.17, "#4292c6"),
         ("+ reasoning fusion\n(v3.9+v3.8)", 64.6, "#2171b5"),
         ("GPT-5\n(direct)", 87.88, "#fd8d3c"),
-        ("Gemini 3.5 Flash\n(reasoning)", 93.56, "#e6550d"),
+        ("Gemini 3.5 Flash", 93.56, "#e6550d"),
         ("Human expert", 94.28, "#31a354"),
     ]
     labels = [s[0] for s in systems]

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Drawing Conclusions — Representation or Reasoning in New Yorker Caption Matching</title>
-<meta name="description" content="A controlled study of New Yorker caption matching: no representation-focused method reliably breaks the 61-62% band, while reasoning-capable frontier models approach the ~94% human level. Stanford CS231N final project by Matthew T. Bouchard." />
+<meta name="description" content="A controlled study of New Yorker caption matching: no representation-focused method reliably breaks the 61-62% band, while reasoning-capable frontier models approach the ~94% human level. Stanford CS231N final project by Matthew T Bouchard." />
 <meta property="og:title" content="Drawing Conclusions: Representation or Reasoning in New Yorker Caption Matching" />
 <meta property="og:description" content="Is caption matching bottlenecked by representation or reasoning? Representation saturates near 61-62%; reasoning-capable frontier systems approach ~94%." />
 <meta property="og:image" content="static/images/F1_decomposition.png" />
@@ -130,6 +130,17 @@
   ul.tight { margin: 0 auto; max-width: 820px; padding-left: 22px; }
   ul.tight li { margin-bottom: 10px; }
 
+  /* Worked example */
+  .example { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 26px; align-items: center; max-width: 900px; margin: 0 auto; }
+  @media (max-width: 720px) { .example { grid-template-columns: 1fr; } }
+  .example img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  ul.choices { list-style: none; margin: 0; padding: 0; }
+  ul.choices li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 15.5px; }
+  ul.choices li .ltr { font-weight: 700; color: var(--muted); min-width: 16px; }
+  ul.choices li.win { background: #eaf5ec; border-color: #bfe3c6; }
+  ul.choices li.win .ltr { color: var(--good); }
+  ul.choices li.win .tag { margin-left: auto; color: var(--good); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+
   /* BibTeX */
   pre.bib {
     background: #0f1115; color: #e6edf3; border-radius: 12px; padding: 18px 20px;
@@ -148,7 +159,7 @@
     <div class="eyebrow">Stanford CS231N · Final Project · 2026</div>
     <h1 class="title">Drawing Conclusions</h1>
     <div class="subtitle">Representation <i>or</i> Reasoning in New Yorker Caption Matching</div>
-    <div class="authors"><a href="mailto:mattb415@stanford.edu">Matthew&nbsp;T.&nbsp;Bouchard</a></div>
+    <div class="authors"><a href="mailto:mattb415@stanford.edu">Matthew&nbsp;T&nbsp;Bouchard</a></div>
     <div class="affil">Stanford University</div>
     <div class="venue">CS231N: Deep Learning for Computer Vision</div>
 
@@ -235,6 +246,36 @@
       <li><b>Reference points:</b> Random 20% · Hessel fine-tuned CLIP ~62.3% · Human expert 94.28%
         (Zhang et al., 2024, imported anchor on different cartoons).</li>
     </ul>
+  </div>
+</section>
+
+<!-- EXAMPLE -->
+<section id="example">
+  <div class="wrap">
+    <h2>A worked example</h2>
+    <p class="center muted" style="max-width:820px;margin:0 auto 22px;">
+      One real instance from the benchmark (Contest #584). The model sees the cartoon and five candidate
+      captions and must choose the one that actually won. Four are real winners from <i>other</i> contests,
+      so every option reads fluently — only one resolves <i>this</i> scene.</p>
+    <div class="example">
+      <img src="static/images/example_cartoon.png" alt="New Yorker cartoon: a crowd of identical men (clones) filing out of a doorway while a woman on the phone watches in surprise." />
+      <div>
+        <ul class="choices">
+          <li><span class="ltr">A</span><span>Well what do you think happened to the parrot?</span></li>
+          <li><span class="ltr">B</span><span>Of course I understand the gravity of the situation.</span></li>
+          <li><span class="ltr">C</span><span>I don't play. I just really hate elephants.</span></li>
+          <li class="win"><span class="ltr">D</span><span>Never mind. It looks like they fixed the copier.</span><span class="tag">✓ winner</span></li>
+          <li><span class="ltr">E</span><span>Jenkins, if I want another yes-man I'll build one.</span></li>
+        </ul>
+        <p class="muted" style="font-size:14px;margin-top:12px;">
+          <b>Why D wins:</b> the office <i>copier</i> makes copies — so a room full of identical men is the
+          "fix." Getting it means linking the drawing to an unstated pun: exactly the hidden-connection
+          reasoning the task is built to probe. Chance is 20%.</p>
+      </div>
+    </div>
+    <p class="center muted" style="font-size:12.5px;margin-top:20px;">
+      Cartoon © The New Yorker / Condé Nast, via the New Yorker Caption Contest dataset (Hessel et al.,
+      2023); shown for academic illustration.</p>
   </div>
 </section>
 
@@ -403,7 +444,7 @@
     <pre class="bib">@misc{bouchard2026drawingconclusions,
   title  = {Drawing Conclusions: Representation or Reasoning
             in New Yorker Caption Matching},
-  author = {Bouchard, Matthew T.},
+  author = {Bouchard, Matthew T},
   year   = {2026},
   note   = {Stanford CS231N Final Project},
   howpublished = {\url{https://github.com/mtbouchard/drawing-conclusions}}
@@ -417,7 +458,7 @@
   <div class="wrap">
     <p>Built on the <a href="https://huggingface.co/datasets/jmhessel/newyorker_caption_contest">New Yorker Caption Contest</a>
       dataset (Hessel et al., ACL 2023). Human-expert ceiling from Zhang et al., NeurIPS 2024.</p>
-    <p>© 2026 Matthew T. Bouchard · Stanford CS231N · <a href="https://github.com/mtbouchard/drawing-conclusions">source on GitHub</a></p>
+    <p>© 2026 Matthew T Bouchard · Stanford CS231N · <a href="https://github.com/mtbouchard/drawing-conclusions">source on GitHub</a></p>
   </div>
 </footer>
 
