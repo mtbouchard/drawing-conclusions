@@ -38,6 +38,21 @@
   a:hover { text-decoration: underline; }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
 
+  /* Sticky nav */
+  nav.topnav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: saturate(140%) blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.topnav .wrap { display: flex; align-items: center; gap: 16px; height: 52px; overflow-x: auto; white-space: nowrap; }
+  nav.topnav .brand { font-weight: 800; font-size: 15px; letter-spacing: -.01em; flex: 0 0 auto; color: var(--ink); }
+  nav.topnav .brand:hover { text-decoration: none; }
+  nav.topnav .navlinks { display: flex; gap: 16px; align-items: center; margin-left: auto; flex: 0 0 auto; }
+  nav.topnav a.lnk { color: var(--muted); font-size: 14.5px; font-weight: 600; }
+  nav.topnav a.lnk:hover { color: var(--ink); text-decoration: none; }
+  nav.topnav a.lnk.ext::after { content: " ↗"; color: var(--line); }
+  section[id] { scroll-margin-top: 64px; }
+
   /* Hero */
   header.hero {
     background: linear-gradient(180deg, #f3f7fc 0%, #ffffff 100%);
@@ -154,7 +169,22 @@
 </head>
 <body>
 
-<header class="hero">
+<nav class="topnav">
+  <div class="wrap">
+    <a class="brand" href="#top">Drawing Conclusions</a>
+    <div class="navlinks">
+      <a class="lnk" href="#example">Example</a>
+      <a class="lnk" href="#abstract">Abstract</a>
+      <a class="lnk" href="#results">Results</a>
+      <a class="lnk" href="#method">Architectures</a>
+      <a class="lnk" href="#frontier">Frontier</a>
+      <a class="lnk ext" href="static/pdfs/drawing_conclusions.pdf">Paper</a>
+      <a class="lnk ext" href="https://github.com/mtbouchard/drawing-conclusions">Code</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
   <div class="wrap">
     <div class="eyebrow">Stanford CS231N · Final Project · 2026</div>
     <h1 class="title">Drawing Conclusions</h1>
