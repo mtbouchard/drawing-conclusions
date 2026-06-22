@@ -246,6 +246,25 @@
   </div>
 </section>
 
+<!-- APPROACH -->
+<section id="approach">
+  <div class="wrap">
+    <h2>Approach</h2>
+    <p class="center muted" style="max-width:820px;margin:0 auto 18px;">
+      The same input — one cartoon and its five candidate captions — is sent down three arms.
+      Holding the task fixed and varying only <i>how</i> we solve it isolates exactly where the
+      accuracy comes from.</p>
+    <figure>
+      <img src="static/images/F0_method_overview.png" alt="Method overview: a representation arm (encoder + cosine, ~61%), our cross-attention arm (58-60%), and a reasoning arm (LLM fusion to frontier models, 64.6% to 93.6%), with a decomposition strip showing representation +12pp and reasoning +32pp." />
+      <figcaption><b>Three ways to solve one task.</b> The <b>representation arm</b> (encoders +
+        cosine) and our <b>cross-attention arm</b> both plateau at the ~61% ceiling; only the
+        <b>reasoning arm</b> — and specifically <i>decision-level</i> reasoning by frontier models —
+        clears it. The bottom strip is the headline decomposition: representation buys ~+12pp,
+        reasoning the dominant ~+32pp.</figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- RESULTS -->
 <section id="results">
   <div class="wrap">
