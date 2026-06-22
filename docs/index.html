@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Teaching Machines to Get the Joke — Representation vs. Reasoning in New Yorker Caption Matching</title>
+<meta name="description" content="A controlled study of New Yorker cartoon caption matching: every representation-only method saturates at ~61%, while frontier models that reason reach ~94% (human level). CS231N final project by Matthew Bouchard." />
+<meta property="og:title" content="Teaching Machines to Get the Joke" />
+<meta property="og:description" content="Representation vs. reasoning in New Yorker caption matching. Representation caps at ~61%; reasoning reaches ~94%." />
+<meta property="og:image" content="static/images/F1_decomposition.png" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>" />
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #5b6470;
+    --line: #e6e8ec;
+    --bg: #ffffff;
+    --soft: #f6f8fa;
+    --brand: #08519c;
+    --brand-2: #2171b5;
+    --accent: #d94801;
+    --good: #2c7a3f;
+    --maxw: 980px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans", sans-serif;
+    line-height: 1.65;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* Hero */
+  header.hero {
+    background: linear-gradient(180deg, #f3f7fc 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--line);
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 14px;
+  }
+  h1.title {
+    font-size: clamp(28px, 4.6vw, 46px);
+    line-height: 1.12; margin: 0 0 6px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .subtitle {
+    font-size: clamp(16px, 2.2vw, 21px); color: var(--muted);
+    margin: 6px auto 22px; max-width: 760px; font-weight: 500;
+  }
+  .authors { font-size: 18px; margin: 14px 0 4px; }
+  .authors a { font-weight: 600; }
+  .affil { color: var(--muted); font-size: 15px; margin-bottom: 4px; }
+  .venue { color: var(--muted); font-size: 15px; }
+  .grade {
+    display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 999px;
+    background: #eaf5ec; color: var(--good); font-weight: 700; font-size: 14px;
+    border: 1px solid #cfe8d4;
+  }
+
+  /* Button row */
+  .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #14171a; color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-weight: 600; font-size: 15px; border: 1px solid #14171a; transition: transform .05s ease, background .15s ease;
+  }
+  .btn:hover { text-decoration: none; background: #2b2f34; transform: translateY(-1px); }
+  .btn .ic { font-size: 17px; line-height: 1; }
+  .btn.alt { background: #fff; color: var(--ink); border-color: #d0d4da; }
+  .btn.alt:hover { background: var(--soft); }
+
+  /* Sections */
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-size: 27px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 18px;
+    text-align: center;
+  }
+  h3 { font-size: 19px; font-weight: 700; margin: 26px 0 10px; }
+  p { margin: 0 0 16px; }
+  .lead { font-size: 18px; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+
+  .abstract {
+    background: var(--soft); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 26px; max-width: 820px; margin: 0 auto; text-align: left;
+  }
+  .abstract p:last-child { margin-bottom: 0; }
+
+  /* Figures */
+  figure { margin: 22px auto; text-align: center; max-width: 860px; }
+  figure img {
+    max-width: 100%; height: auto; border: 1px solid var(--line);
+    border-radius: 12px; background: #fff;
+  }
+  figcaption { color: var(--muted); font-size: 14.5px; margin-top: 12px; text-align: left; }
+  figcaption b { color: var(--ink); }
+  .fig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .fig-grid figure { margin: 0; }
+  @media (max-width: 720px) { .fig-grid { grid-template-columns: 1fr; } }
+
+  /* Tables */
+  .tbl-scroll { overflow-x: auto; }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 15.5px; margin: 6px 0 4px;
+  }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hi td { background: #fff6ef; font-weight: 700; }
+  tr.rule td { border-bottom: 2px solid #c9ced6; }
+  caption { caption-side: bottom; color: var(--muted); font-size: 13.5px; padding-top: 10px; text-align: left; }
+
+  /* Key takeaways cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; background: #fff;
+  }
+  .card .big { font-size: 30px; font-weight: 800; color: var(--brand); letter-spacing: -.02em; }
+  .card .big.accent { color: var(--accent); }
+  .card .lab { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+
+  ul.tight { margin: 0 auto; max-width: 820px; padding-left: 22px; }
+  ul.tight li { margin-bottom: 10px; }
+
+  /* BibTeX */
+  pre.bib {
+    background: #0f1115; color: #e6edf3; border-radius: 12px; padding: 18px 20px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.5; max-width: 820px; margin: 0 auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  footer { padding: 34px 0 48px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { color: var(--brand-2); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Stanford CS231N · Final Project · 2026</div>
+    <h1 class="title">Teaching Machines to Get the Joke</h1>
+    <div class="subtitle">Representation vs. Reasoning in New Yorker Cartoon Caption Matching</div>
+    <div class="authors"><a href="mailto:mattb415@stanford.edu">Matthew&nbsp;Bouchard</a></div>
+    <div class="affil">Stanford University</div>
+    <div class="venue">CS231N: Deep Learning for Computer Vision</div>
+
+    <div class="links">
+      <a class="btn" href="static/pdfs/drawing_conclusions.pdf"><span class="ic">📄</span> Paper</a>
+      <a class="btn alt" href="static/pdfs/drawing_conclusions_poster.pdf"><span class="ic">🖼️</span> Poster</a>
+      <a class="btn alt" href="https://github.com/mtbouchard/drawing-conclusions"><span class="ic">💻</span> Code</a>
+      <a class="btn alt" href="https://huggingface.co/datasets/jmhessel/newyorker_caption_contest"><span class="ic">🗂️</span> Dataset</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- TEASER -->
+<section>
+  <div class="wrap">
+    <figure>
+      <img src="static/images/F1_decomposition.png" alt="Accuracy ladder: CLIP cosine 48.7%, CLIP fine-tuned and Gemini Embedding 61%, plus reasoning fusion 64.6%, GPT-5 87.9%, Gemini 3.5 Flash 93.6%, human expert 94.3%." />
+      <figcaption>
+        <b>The headline.</b> Every way of building a <i>better representation</i> — full CLIP
+        fine-tuning, more data and capacity (LAION ViT-H/14), stronger alignment (SigLIP&nbsp;2),
+        finer scoring (MaxSim), bespoke cross-attention, even a Gemini-grade multimodal embedding
+        used zero-shot — lands at the same <b>~61% ceiling</b>. Only models that <i>reason</i>
+        break it, reaching <b>~94%, matching human experts</b>. Representation buys ~+12pp;
+        reasoning is the dominant ~+32pp.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ABSTRACT -->
+<section id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <div class="abstract">
+      <p>Understanding why a New Yorker cartoon caption is funny requires linking what is drawn to an
+      unstated, often absurd, premise. We study this as 5-way caption <b>matching</b> (Hessel et al., 2023)
+      and ask a single question: is accuracy bottlenecked by <b>representation</b> (how well an encoder
+      embeds image and text) or by <b>reasoning</b> (explicitly deducing why a caption fits)?</p>
+      <p>Through a controlled ablation of every non-reasoning lever — full CLIP fine-tuning, larger and
+      re-pretrained backbones (LAION ViT-H/14), stronger alignment (SigLIP&nbsp;2), finer scoring (MaxSim),
+      bespoke cross-attention heads, and even a Gemini-grade multimodal embedding used zero-shot — we find
+      they all saturate at the <b>same ~61% ceiling</b>, while frontier multimodal models that reason reach
+      <b>~94%, matching human experts</b>. We decompose this gap: a knowledge-rich representation buys
+      <b>~+12pp</b> (reaching the ceiling with zero training), but the dominant <b>~+32pp</b> comes only
+      from reasoning.</p>
+      <p>We further show that <i>embedding-level</i> reasoning injection (LLM caption expansion + late fusion)
+      gives a large, significant lift on a weak encoder (+7pp) but saturates on a strong one (+3.4pp,
+      borderline), and that <i>prompt-level</i> chain-of-thought does <b>not</b> help a frontier matcher
+      (87.9%→86.6%, n.s.). The irreducible lever is <b>decision-level</b> reasoning — jointly comparing the
+      candidate captions against the scene. On our <i>own</i> cross-attention architecture we confirm the
+      dual point: feeding it a gold human rationale yields no gain over feeding it nothing (60.0% vs 60.4%,
+      within seed noise) — <i>access</i> to reasoning is not <i>ability</i> to use it. Leakage controls
+      (blank / shuffle → chance) confirm the result is genuine visual grounding, not contest memorization.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TL;DR cards -->
+<section id="tldr">
+  <div class="wrap">
+    <h2>Key numbers</h2>
+    <div class="cards">
+      <div class="card"><div class="big">~61%</div><div class="lab">Representation ceiling — hit by <i>every</i> encoder-only method, fine-tuned or zero-shot.</div></div>
+      <div class="card"><div class="big accent">93.6%</div><div class="lab">Gemini 3.5 Flash with reasoning — near the 94.3% human-expert level.</div></div>
+      <div class="card"><div class="big">+12 / +32</div><div class="lab">Decomposition (pp): representation vs. <b>reasoning</b>, the dominant lever.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TASK -->
+<section id="task">
+  <div class="wrap">
+    <h2>The task</h2>
+    <p class="lead center muted" style="max-width:820px;margin:0 auto 8px;">
+      Given a cartoon and five candidate captions, pick the one that actually ran with it.
+      The four distractors are real winning captions from <i>other</i> contests — all high quality —
+      so surface fluency is useless. Chance is 20%.</p>
+    <ul class="tight" style="margin-top:18px;">
+      <li><b>Dataset:</b> <code>jmhessel/newyorker_caption_contest</code>, <code>matching</code> config
+        (Hessel et al., ACL 2023 Best Paper). 9,792 train / 531 val / 528 test instances.</li>
+      <li><b>The data trap:</b> instances are (cartoon, 5-caption) tuples, <i>not</i> unique images — only
+        ~700 unique cartoons exist in training (and ~900 in the world, since the contest is weekly). This
+        low-unique-image regime is <i>why</i> every trainable head overfits (train→100% in 2 epochs) and
+        motivated our pivot to zero-shot and reasoning methods.</li>
+      <li><b>Reference points:</b> Random 20% · Hessel fine-tuned CLIP ~62.3% · Human expert 94.28%
+        (Zhang et al., 2024).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="wrap">
+    <h2>The decomposition</h2>
+    <p class="center muted" style="max-width:820px;margin:0 auto 18px;">
+      Walking the ladder from a weak representation to decision-level reasoning isolates where the accuracy
+      actually comes from. All numbers are test accuracy on the 528-item matching split (95% Wilson CIs in the paper).</p>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>System</th><th class="num">Test acc.</th><th>What it isolates</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Random</td><td class="num">20.0%</td><td>chance</td></tr>
+          <tr><td>Text-only (DistilBERT, no image)</td><td class="num">48.7%</td><td>language prior</td></tr>
+          <tr><td>CLIP cosine (zero-shot)</td><td class="num">48.7%</td><td>weak literal representation</td></tr>
+          <tr class="rule"><td>Our cross-attention (v3.1 / v3.2 / v3.3)</td><td class="num">58–60%</td><td>added trainable capacity (overfits)</td></tr>
+          <tr><td>CLIP ViT-L/14 fine-tuned (Hessel repro)</td><td class="num">61.2%</td><td rowspan="2"><b>representation ceiling</b></td></tr>
+          <tr class="rule"><td>Gemini Embedding 2 (zero-shot)</td><td class="num">61.2%</td></tr>
+          <tr><td>+ embedding-style reasoning fusion</td><td class="num">64.6%</td><td>text-reasoning saturates (borderline)</td></tr>
+          <tr><td>GPT-5 (direct)</td><td class="num">87.9%</td><td>decision-level reasoning</td></tr>
+          <tr class="hi"><td>Gemini 3.5 Flash (reasoning)</td><td class="num">93.6%</td><td><b>decision-level reasoning</b></td></tr>
+          <tr><td>Human expert (Zhang et al.)</td><td class="num">94.3%</td><td>ceiling</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:14px;">
+      <b>Representation buys ~+12pp</b> (a Gemini-grade encoder reaches the fine-tuned ceiling with
+      <i>zero</i> training, then stops); <b>reasoning is the dominant ~+32pp</b>, and only
+      <i>decision-level</i> reasoning — comparing the five options against the scene — realizes it.</p>
+
+    <h3>No representation lever beats the wall</h3>
+    <div class="fig-grid">
+      <figure>
+        <img src="static/images/F3_nonreasoning.png" alt="Bar chart: SigLIP 2, LAION L/14 and H/14, MaxSim, CLIP@224, CLIP fine-tuned, and Gemini embedding all near or below ~61%." />
+        <figcaption><b>Every encoder-only method stalls at ~61%.</b> More data (LAION-2B), more capacity
+          (ViT-H/14), stronger alignment (SigLIP&nbsp;2), and finer scoring (MaxSim) all underperform plain
+          fine-tuned CLIP — it is the pretraining distribution, not scale or resolution.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/images/F2_fusion_sweep.png" alt="Late-fusion alpha sweep showing the optimum shifting between From-Pixels and From-Description." />
+        <figcaption><b>Training-free reasoning arm.</b> LLM caption expansion + late fusion helps a weak
+          encoder a lot (+7pp, p=1e-4) and the optimal mixing weight flips with the query modality — but the
+          lift shrinks to borderline once the encoder is already knowledge-rich.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD / ARCHITECTURE -->
+<section id="method">
+  <div class="wrap">
+    <h2>Our architectures</h2>
+    <p class="center muted" style="max-width:820px;margin:0 auto 18px;">
+      We built a family of CLIP-based cross-attention matchers that enrich the image and/or caption
+      representations against the cartoon's scene description before scoring. They are clean, well-motivated —
+      and, tellingly, they do not beat plain CLIP cosine.</p>
+    <figure>
+      <img src="static/images/F8_v33_architecture.png" alt="v3.3 early-projection cross-attention architecture diagram." />
+      <figcaption><b>v3.3 — early-projection cross-attention</b> (the TA's suggestion). The image patches are
+        projected into the 768-d joint embedding space <i>first</i>, then enriched there via gated
+        cross-attention against the scene description, so the learned gate shapes the exact vector used for
+        cosine scoring. Best validation accuracy with the fewest parameters — but it still does not break the
+        test ceiling.</figcaption>
+    </figure>
+    <div class="fig-grid">
+      <figure>
+        <img src="static/images/F7_v31_architecture.png" alt="v3.1 image-only cross-attention diagram." />
+        <figcaption><b>v3.1</b> — only the image side is enriched against the description; captions are plain CLIP.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/images/F6_v32_architecture.png" alt="v3.2 dual cross-attention diagram." />
+        <figcaption><b>v3.2</b> — both image patches and caption tokens cross-attend to the description (enrich-then-project).</figcaption>
+      </figure>
+    </div>
+
+    <h3>Access ≠ ability</h3>
+    <figure>
+      <img src="static/images/F5_desc_source.png" alt="v3.3 accuracy by reasoning-text source, all flat around 60% inside the seed-noise band." />
+      <figcaption><b>Handing our matcher a gold human rationale changes nothing.</b> Retraining v3.3 while
+        varying <i>only</i> the text fed to its cross-attention — nothing, the scene, the "why it's absurd"
+        explanation, or everything — all land in 58.7–60.4%, a band narrower than single-seed noise. A
+        CLIP-scale matcher cannot convert privileged reasoning text into accuracy: the lever is reasoning
+        <i>capacity</i>, not <i>access</i>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- FRONTIER / SANITY -->
+<section id="frontier">
+  <div class="wrap">
+    <h2>Is the 94% real?</h2>
+    <p class="center muted" style="max-width:820px;margin:0 auto 18px;">
+      Frontier numbers always invite a memorization worry. We ran two leakage controls; the score holds up.</p>
+    <figure>
+      <img src="static/images/F4_sanity.png" alt="Gemini accuracy collapses from 93.6% to chance under blank and shuffle controls." />
+      <figcaption><b>Leakage controls collapse to chance.</b> Replace the image with a gray square
+        (<i>blank</i>) or pair captions with the <i>wrong</i> real cartoon (<i>shuffle</i>) and Gemini falls
+        from 93.6% to ~20%. The near-human score is genuine visual grounding, not contest recall — even
+        though Gemini demonstrably <i>can</i> recite New Yorker contest metadata from pretraining when shown a
+        blank image. <b>Chain-of-thought prompting does not help</b> a frontier matcher (87.9%→86.6%, n.s.):
+        the reasoning that matters is internal to the model, not a prompt scaffold.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CONTRIBUTIONS -->
+<section id="contributions">
+  <div class="wrap">
+    <h2>Contributions</h2>
+    <ul class="tight">
+      <li>A controlled <b>ablation of every non-reasoning lever</b>, establishing a hard ~61% ceiling for
+        representation-only matching.</li>
+      <li>A faithful <b>replication of Hessel's 62% CLIP baseline</b>, and the finding that richer
+        cross-attention architectures do not beat it.</li>
+      <li>A training-free <b>reasoning arm</b> (LLM caption expansion + late fusion) with a significant,
+        paired lift and an interpretable, modality-dependent fusion weight.</li>
+      <li>A <b>knowledge-rich encoder swap</b> (Gemini Embedding 2) that reaches the fine-tuned ceiling
+        <b>zero-shot</b>, giving a clean representation-vs-reasoning decomposition of the frontier advantage.</li>
+      <li>Frontier evaluation with <b>leakage controls</b> (blank / shuffle) proving the ~94% is genuine
+        visual grounding.</li>
+      <li>An <b>"access ≠ ability" ablation on our own architecture</b>: a gold human rationale does not beat
+        feeding nothing — isolating reasoning <i>capacity</i>, not access, as the lever.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- BIBTEX -->
+<section id="bibtex">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <pre class="bib">@misc{bouchard2026drawingconclusions,
+  title  = {Teaching Machines to Get the Joke: Representation vs. Reasoning
+            in New Yorker Cartoon Caption Matching},
+  author = {Bouchard, Matthew},
+  year   = {2026},
+  note   = {Stanford CS231N Final Project},
+  howpublished = {\url{https://github.com/mtbouchard/drawing-conclusions}}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built on the <a href="https://huggingface.co/datasets/jmhessel/newyorker_caption_contest">New Yorker Caption Contest</a>
+      dataset (Hessel et al., ACL 2023). Human-expert ceiling from Zhang et al., NeurIPS 2024.</p>
+    <p>© 2026 Matthew Bouchard · Stanford CS231N · <a href="https://github.com/mtbouchard/drawing-conclusions">source on GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

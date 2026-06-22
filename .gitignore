@@ -1,0 +1,38 @@
+# Model checkpoints / large regeneratable artifacts
+*.pt
+*.pth
+*.bin
+*.safetensors
+emb_cache*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Envs
+.venv/
+venv/
+env/
+
+# Caches
+.cache/
+hf_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.code-workspace
+
+# Local-only
+tmp/
+*.tmp
+*.swp
+.env
+.env.*
