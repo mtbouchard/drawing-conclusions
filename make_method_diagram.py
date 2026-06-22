@@ -5,7 +5,8 @@ One schematic that frames the whole study: the same input (a cartoon + 5 candida
 captions) is sent down three arms -- a representation arm (encoder + cosine), our
 cross-attention arm, and a reasoning arm (LLM fusion / frontier models). Each arm
 ends in its measured accuracy, and the bottom strip shows the decomposition:
-representation buys ~+12pp (to the ~61% ceiling), reasoning buys the dominant ~+32pp.
+representation buys ~+12pp (to the ~61% ceiling); the frontier bundle (encoder + reasoning +
+scale) closes the remaining ~+32pp and is read as an upper-bound probe, not reasoning alone.
 """
 
 import os
@@ -103,7 +104,7 @@ box(ax, MX, LANE_A, 31, 13,
     "GPT-5 · Gemini 3.5 Flash · Claude",
     C_REAS, fs=8.0)
 arrow(ax, MX + 15.7, LANE_A, CX - 9.2, LANE_A, color=C_REAS)
-chip(ax, CX, LANE_A, 17, 13, "64.6 -> 93.6%", "decision-level reasoning", C_REAS_CHIP, "#c0581a")
+chip(ax, CX, LANE_A, 17, 13, "64.6 -> 93.6%", "reasoning + scale (frontier)", C_REAS_CHIP, "#c0581a")
 
 # Human reference line
 ax.plot([71.5, 88.5], [27, 27], color=C_HUMAN, lw=1.6, ls="--", zorder=1)
@@ -134,7 +135,7 @@ def seg(ax, x1, x2, color, label):
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))
 
 seg(ax, xs[0], xs[1], "#2b6ca3", "representation  +12pp")
-seg(ax, xs[1], xs[2], "#c0581a", "reasoning  +32pp")
+seg(ax, xs[1], xs[2], "#c0581a", "frontier bundle  +32pp")
 
 plt.tight_layout()
 path = os.path.join(OUT, "F0_method_overview.png")

@@ -39,14 +39,14 @@ def f1_decomposition():
     ax.set_xlabel("Matching accuracy (%)   ·   n=528")
     ax.set_xlim(0, 105)
     ax.invert_yaxis()
-    ax.set_title("Representation reaches the ceiling; reasoning breaks it", fontsize=13, pad=12)
+    ax.set_title("Representation saturates near ~61%; frontier systems break it", fontsize=13, pad=12)
     # annotation brackets
     ax.annotate("", xy=(61.2, 1.5), xytext=(48.7, 1.5),
                 arrowprops=dict(arrowstyle="<->", color="#08519c"))
     ax.text(54.5, 1.05, "representation\n+12pp", color="#08519c", ha="center", fontsize=9)
     ax.annotate("", xy=(93.56, 5.0), xytext=(61.2, 5.0),
                 arrowprops=dict(arrowstyle="<->", color="#a63603"))
-    ax.text(77, 4.55, "reasoning  +32pp", color="#a63603", ha="center", fontsize=9)
+    ax.text(77, 4.45, "frontier bundle\n+~32pp", color="#a63603", ha="center", fontsize=9)
     fig.tight_layout()
     fig.savefig(f"{OUT}/F1_decomposition.png", dpi=150)
     plt.close(fig)
